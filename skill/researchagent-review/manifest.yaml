@@ -1,0 +1,13 @@
+{
+  "name": "researchagent-review",
+  "version": "12.1.0",
+  "description": "统一科学审稿（内置 built-env-paper-audit v4.0 与三栏仿 Word 批注 HTML）、逐条返修回复与编辑导向投稿信模块。",
+  "independently_callable": true,
+  "always_load": [
+    "references/built-env-paper-audit-v4.md",
+    "references/task-contract.md"
+  ],
+  "on_demand": [
+    "assets/audit_v4_word_mode_template.html"
+  ]
+}

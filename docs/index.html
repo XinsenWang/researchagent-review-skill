@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ProfessorReview v4.1 · 像真实教授一样直说人话的审稿 Skill</title>
+<style>
+  :root { --bg: linear-gradient(150deg,#dfe7f2 0%,#d4dfee 50%,#e6ecf5 100%); --text:#111827; --muted:#475569; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"PingFang SC","Microsoft YaHei UI",Inter,system-ui,sans-serif; background:var(--bg); background-attachment:fixed; color:var(--text); line-height:1.6; }
+  .wrap { max-width:1180px; margin:0 auto; padding:32px 22px 80px; }
+  .hero { background:rgba(255,255,255,0.84); backdrop-filter:blur(18px); border:1.5px solid rgba(255,255,255,0.92); border-radius:28px; padding:42px 46px; box-shadow:0 24px 64px -20px rgba(20,35,58,0.16); margin-bottom:28px; }
+  .pill { display:inline-block; background:#111827; color:#fcd34d; padding:6px 16px; border-radius:999px; font-size:13px; font-weight:700; margin-bottom:16px; }
+  h1 { margin:0 0 14px; font-size:42px; font-weight:900; letter-spacing:-0.02em; line-height:1.18; }
+  h1 span { background:linear-gradient(95deg,#dc2626,#d97706); -webkit-background-clip:text; color:transparent; }
+  .lead { font-size:18px; color:var(--muted); max-width:820px; margin:0 0 26px; }
+  .cta { display:flex; gap:12px; flex-wrap:wrap; }
+  .btn { display:inline-flex; align-items:center; gap:8px; padding:12px 22px; border-radius:999px; text-decoration:none; font-weight:700; font-size:15px; }
+  .btn-dark { background:#111827; color:#fff; }
+  .btn-light { background:#fff; color:#111827; border:1px solid rgba(17,24,39,0.12); }
+  .grid { display:grid; grid-template-columns:repeat(2,1fr); gap:18px; margin-bottom:28px; }
+  @media (max-width:860px) { .grid { grid-template-columns:1fr; } h1 { font-size:32px; } }
+  .card { background:rgba(255,255,255,0.86); border:1px solid rgba(255,255,255,0.9); border-radius:22px; padding:24px; box-shadow:0 12px 32px rgba(20,35,58,0.08); }
+  .card h3 { margin:0 0 10px; font-size:19px; }
+  .card p { margin:0; color:var(--muted); font-size:14.5px; }
+  .shot { width:100%; border-radius:16px; border:1px solid rgba(17,24,39,0.08); box-shadow:0 12px 28px rgba(20,35,58,0.10); margin-top:12px; }
+  pre { background:#0f172a; color:#e2e8f0; padding:18px 22px; border-radius:16px; overflow-x:auto; font-size:14px; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <span class="pill">◆ ProfessorReview v4.1 · Standalone Peer-Review &amp; Rebuttal Skill</span>
+      <h1>像真实教授一样<span>直说人话</span>的审稿 Skill</h1>
+      <p class="lead">彻底封杀“有一定创新性、方法论有待提升”等假大空 AI 套话——拿着红笔直接算方程、核样本、查混杂、给最小可替换改法，内置独立三栏仿 Word 批注交互工作台与实时 JSON 同步引擎。</p>
+      <div class="cta">
+        <a class="btn btn-dark" href="demo.html">🚀 立即体验独立交互审稿台 Demo</a>
+        <a class="btn btn-light" href="https://github.com/XinsenWang/researchagent-review-skill">GitHub 仓库</a>
+        <a class="btn btn-light" href="https://github.com/XinsenWang/researchagent-review-skill/blob/main/dist/professor-review-standalone.md">下载单文件便携版</a>
+      </div>
+    </section>
+
+    <section class="grid">
+      <div class="card">
+        <h3>🧑‍🏫 教授四段人话诊断</h3>
+        <p>每条主要问题强制按【教授直说 / 卡在哪了 / 不改会怎样 / 怎么改最省事】输出，3 秒看懂病灶，直接复制替换改稿。</p>
+        <img class="shot" src="showcase/shot_word_annotations.png" alt="三栏逐页批注界面" />
+      </div>
+      <div class="card">
+        <h3>🎯 教授总评 &amp; 双闸门对读</h3>
+        <p>开篇直给录用风险预判与 Top 3 致命硬坎；最高优先级审查「引言研究问题 ↔ 结论」与「引言-摘要-结尾应用闭环」。</p>
+        <img class="shot" src="showcase/shot_core_verdict.png" alt="教授总评与双闸门界面" />
+      </div>
+      <div class="card">
+        <h3>📊 雷达评分 &amp; 魔鬼代言人压测</h3>
+        <p>实时勾选修复即动态提分，附带 3 个最尖锐的魔鬼代言人灵魂拷问与低成本防御策略。</p>
+        <img class="shot" src="showcase/shot_score_radar.png" alt="评分雷达界面" />
+      </div>
+      <div class="card">
+        <h3>⚡ 一键转入双栏返修工作台</h3>
+        <p>审稿台问题一键导入返修台，按「必补分析 / 已有数据回应 / 边界说明」分诊并生成审稿人+AE 双受众回复。</p>
+        <img class="shot" src="showcase/shot_rebuttal_studio.png" alt="返修工作台界面" />
+      </div>
+    </section>
+
+    <section class="card">
+      <h3>一行命令安装（Windows PowerShell）</h3>
+      <pre>git clone https://github.com/XinsenWang/researchagent-review-skill.git
+cd researchagent-review-skill
+.\install.ps1 -AlsoClaude</pre>
+    </section>
+  </div>
+</body>
+</html>

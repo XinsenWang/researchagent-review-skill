@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate-glass">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Demo · Real-Professor Audit · ProfessorReview v4.1 独立审稿工作台</title>
+<style>
+  :root {
+    --font-serif: "Computer Modern", "Noto Serif SC", "Source Han Serif SC", "Songti SC", Georgia, serif;
+    --font-sans: Inter, "Segoe UI", "Noto Sans SC", "PingFang SC", "Microsoft YaHei UI", system-ui, sans-serif;
+    --font-mono: "JetBrains Mono", "IBM Plex Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+    --glass-opacity: 80%;
+    --glass-blur: 18px;
+    --bg-gradient: linear-gradient(155deg, #e7edf6 0%, #dde5f1 50%, #e5ebf4 100%);
+    --bg: #dde5f1;
+    --card: color-mix(in srgb, #ffffff var(--glass-opacity, 92%), transparent);
+    --card-solid: #ffffff;
+    --sidebar: color-mix(in srgb, #f5f7fb 78%, transparent);
+    --sidebar-text: #374151;
+    --sidebar-hover: #ffffff;
+    --glass-border: rgba(255, 255, 255, 0.72);
+    --border: rgba(17, 24, 39, 0.08);
+    --text: #111827; --muted: #6b7280;
+    --accent: #111827; --sev-a: #dc2626; --sev-a-bg: #fff1f2; --sev-a-bd: #fecdd3;
+    --sev-b: #d97706; --sev-b-bg: #fffbeb; --sev-b-bd: #fde68a;
+    --sev-c: #4338ca; --sev-c-bg: #eef2ff; --sev-c-bd: #c7d2fe;
+    --ok: #15803d; --ok-bg: #f0fdf4; --ok-bd: #bbf7d0;
+  }
+  [data-theme="slate-dark"] {
+    --bg-gradient:
+      radial-gradient(ellipse at 18% 15%, rgba(120, 160, 215, 0.16), transparent 50%),
+      radial-gradient(ellipse at 85% 85%, rgba(30, 52, 82, 0.35), transparent 55%),
+      linear-gradient(135deg, #101927 0%, #172438 48%, #1f3149 100%);
+    --bg: #152236;
+    --card: color-mix(in srgb, #152236 var(--glass-opacity, 72%), transparent);
+    --card-solid: rgba(21, 34, 54, 0.92);
+    --sidebar: color-mix(in srgb, #0d1624 88%, transparent);
+    --glass-border: rgba(203, 219, 240, 0.16);
+    --border: rgba(203, 219, 240, 0.16);
+    --text: #f3f6fa; --muted: #b5c4d8;
+    --sev-a-bg: rgba(127, 29, 29, 0.32);
+    --sev-b-bg: rgba(120, 53, 15, 0.32);
+    --sev-c-bg: rgba(49, 46, 129, 0.32);
+    --ok-bg: rgba(20, 83, 45, 0.32);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; font-family: var(--font-sans); background: var(--bg-gradient); background-attachment: fixed; color: var(--text); display: flex; min-height: 100vh; line-height: 1.58; }
+  .sidebar { width: 264px; flex-shrink: 0; background: transparent; border-right: none; color: var(--sidebar-text); position: sticky; top: 0; height: 100vh; overflow-y: auto; scrollbar-width: none; -ms-overflow-style: none; padding: 18px 14px 28px; display: flex; flex-direction: column; gap: 11px; z-index: 30; }
+  .sidebar::-webkit-scrollbar { display: none; }
+  .brand { display: flex; align-items: flex-start; gap: 8px; font-size: 15px; font-weight: 700; color: var(--text); }
+  .brand small { display: block; font-weight: 400; font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .progress-box { background: var(--card-solid); border: 1px solid var(--border); border-radius: 14px; padding: 11px 12px; box-shadow: 0 2px 8px rgba(17,24,39,0.04); }
+  .progress-meta { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 5px; }
+  .progress-bar { height: 7px; background: rgba(17,24,39,0.08); border-radius: 99px; overflow: hidden; }
+  .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #6366f1, #22c55e); transition: width .25s ease; }
+  .search-input { width: 100%; padding: 7px 11px; border-radius: 999px; border: 1px solid var(--border); background: var(--card-solid); color: var(--text); font-size: 12.5px; }
+  .search-input::placeholder { color: var(--muted); }
+  .filter-group { display: flex; flex-wrap: wrap; gap: 5px; }
+  .filter-btn { border: 0; background: rgba(17,24,39,0.06); color: var(--muted); padding: 4px 10px; border-radius: 99px; font-size: 11.5px; font-weight: 600; cursor: pointer; }
+  .filter-btn:hover, .filter-btn.active { background: #111827; color: #fff; }
+  .nav-title { font-size: 11px; color: var(--muted); margin-top: 4px; font-weight: 600; }
+  .nav-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 2px; }
+  .nav-item a { display: flex; align-items: center; gap: 7px; padding: 7px 10px; border-radius: 999px; text-decoration: none; color: var(--sidebar-text); font-size: 12.2px; cursor: pointer; }
+  .nav-item a:hover, .nav-item a.active { background: var(--sidebar-hover); color: var(--text); font-weight: 600; box-shadow: 0 2px 8px rgba(17,24,39,0.05); }
+  [data-theme="slate-dark"] .sidebar { background: rgba(13, 22, 36, 0.88); color: #cbd5e1; }
+  [data-theme="slate-dark"] .brand { color: #f3f6fa; }
+  [data-theme="slate-dark"] .nav-item a:hover, [data-theme="slate-dark"] .nav-item a.active { background: rgba(255,255,255,0.12); color: #fff; }
+  [data-theme="slate-dark"] .filter-btn { background: rgba(255,255,255,0.08); color: #cbd5e1; }
+  [data-theme="slate-dark"] .filter-btn.active { background: #e5ecf6; color: #0f172a; }
+  .nav-item.resolved a { opacity: .48; text-decoration: line-through; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .dot-A { background: var(--sev-a); } .dot-B { background: var(--sev-b); } .dot-C { background: #818cf8; }
+  .pg-chip { margin-left: auto; font-size: 10.5px; color: #94a3b8; font-family: monospace; }
+
+  .main { flex: 1; margin: 12px 12px 12px 0; padding: 20px 26px 70px; min-width: 0; background: color-mix(in srgb, #ffffff var(--glass-opacity, 80%), transparent); backdrop-filter: blur(var(--glass-blur)); -webkit-backdrop-filter: blur(var(--glass-blur)); border: 1px solid rgba(255,255,255,0.72); border-radius: 22px; box-shadow: 0 10px 36px -12px rgba(20,35,58,0.10); }
+  [data-theme="slate-dark"] .main { background: color-mix(in srgb, #152236 var(--glass-opacity, 90%), transparent); border-color: rgba(255,255,255,0.12); }
+  .topbar { background: var(--card); backdrop-filter: blur(var(--glass-blur)) saturate(1.45); -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.45); border: 1px solid var(--glass-border); border-radius: 14px; padding: 12px 18px; margin-bottom: 16px; position: sticky; top: 8px; z-index: 25; box-shadow: 0 8px 24px rgba(20,35,58,.10), inset 0 1px 0 rgba(255,255,255,0.6); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+  .mode-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .mode-tab { display: inline-flex; align-items: center; gap: 6px; border: 0; background: #f5f6f8; color: var(--muted); padding: 7px 15px; border-radius: 999px; font-size: 12.5px; font-weight: 600; cursor: pointer; transition: all 0.15s ease; }
+  .mode-tab:hover { color: var(--text); }
+  .mode-tab.active { background: #111827; color: #fff; }
+  [data-theme="slate-dark"] .mode-tab { background: rgba(255,255,255,0.08); color: #cbd5e1; }
+  [data-theme="slate-dark"] .mode-tab.active { background: #e5ecf6; color: #0f172a; }
+  .mini-stat { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 99px; }
+  .ms-A { background: var(--sev-a-bg); color: var(--sev-a); border: 1px solid var(--sev-a-bd); }
+  .ms-B { background: var(--sev-b-bg); color: var(--sev-b); border: 1px solid var(--sev-b-bd); }
+  .ms-C { background: var(--sev-c-bg); color: var(--sev-c); border: 1px solid var(--sev-c-bd); }
+  .btn-print { border: 1px solid var(--border); background: var(--card-solid); color: var(--text); padding: 6px 12px; border-radius: 9px; font-size: 12.5px; cursor: pointer; font-weight: 600; }
+  .persp-pill { font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #eef2ff; color: #3730a3; }
+  .closure-sel { border: 1px solid var(--border); background: #fff; color: #111827; border-radius: 999px; padding: 2px 8px; font-size: 11px; font-weight: 600; cursor: pointer; }
+  .to-reb-btn { border: 1px solid rgba(17,24,39,0.16); background: #111827; color: #fff; border-radius: 999px; padding: 2px 10px; font-size: 11px; font-weight: 700; cursor: pointer; }
+  .to-reb-btn:hover { background: #1f2937; }
+
+  /* 核心主线双闸门与教授总评卡片 */
+  .prof-verdict-card { background: linear-gradient(135deg, rgba(17,24,39,0.96) 0%, rgba(30,41,59,0.95) 100%); color: #f8fafc; border: 1px solid rgba(255,255,255,0.14); border-radius: 18px; padding: 18px 22px; margin-bottom: 16px; box-shadow: 0 12px 32px -10px rgba(15,23,42,0.28); }
+  .prof-verdict-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+  .prof-verdict-title { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 800; color: #f8fafc; }
+  .prof-verdict-badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 800; background: #dc2626; color: #fff; }
+  .prof-verdict-badge.minor { background: #16a34a; }
+  .prof-verdict-badge.major { background: #d97706; }
+  .prof-verdict-text { margin: 0; font-size: 13.8px; line-height: 1.65; color: #e2e8f0; }
+  .prof-blunt-box { background: #111827; color: #f8fafc; border-radius: 11px; padding: 9px 12px; margin: 8px 0 9px; font-size: 13px; line-height: 1.55; border-left: 4px solid #f59e0b; }
+  .prof-blunt-box strong { color: #fcd34d; }
+  .standalone-pill { display: inline-flex; align-items: center; gap: 5px; font-size: 10.5px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: #111827; color: #fcd34d; margin-top: 4px; }
+  .anchor-banner { background: var(--card); backdrop-filter: blur(var(--glass-blur)); border: 1px solid var(--glass-border); border-left: 5px solid var(--accent); border-radius: 14px; padding: 14px 18px; margin-bottom: 16px; font-size: 14px; color: var(--text); box-shadow: 0 4px 16px rgba(20,35,58,0.06); }
+  .ai-img-warn { background: var(--sev-b-bg); border: 1px solid var(--sev-b-bd); border-left: 4px solid #d97706; border-radius: 7px; padding: 7px 10px; margin: 7px 0; font-size: 12px; color: var(--sev-b); font-weight: 600; }
+
+  /* 原稿逐页批注区 */
+  .page-sheet-row { display: grid; grid-template-columns: minmax(480px, 1.32fr) minmax(350px, 1fr); gap: 20px; align-items: start; margin-bottom: 28px; }
+  @media (max-width: 1180px) { .page-sheet-row { grid-template-columns: 1fr; } .sidebar { display: none; } }
+  .pdf-page-wrap { background: var(--card-solid); border: 1px solid var(--glass-border); border-radius: 12px; box-shadow: 0 8px 26px rgba(20,35,58,.10); overflow: hidden; }
+  .pdf-page-bar { background: var(--card); border-bottom: 1px solid var(--border); padding: 8px 14px; font-size: 12.5px; font-weight: 700; color: var(--text); display: flex; justify-content: space-between; }
+  .pdf-canvas-box { position: relative; width: 100%; user-select: none; }
+  .pdf-canvas-box img { display: block; width: 100%; height: auto; }
+  .hl-box { position: absolute; border-radius: 3px; cursor: pointer; transition: all .18s ease; z-index: 5; }
+  .hl-box.sev-A { background: rgba(220,38,38,.20); border: 2px solid rgba(220,38,38,.88); }
+  .hl-box.sev-B { background: rgba(217,119,6,.20); border: 2px solid rgba(217,119,6,.88); }
+  .hl-box.sev-C { background: rgba(79,70,229,.18); border: 2px solid rgba(79,70,229,.85); }
+  .hl-box.resolved { background: rgba(22,163,74,.14) !important; border: 2px dashed rgba(22,163,74,.8) !important; }
+  .hl-box.active, .hl-box:hover { box-shadow: 0 0 0 4px rgba(37,99,235,.35); z-index: 12; }
+  .hl-pin { position: absolute; top: -11px; left: -2px; font-size: 10px; font-weight: 800; color: #fff; padding: 1px 6px; border-radius: 99px; line-height: 1.3; white-space: nowrap; }
+  .hl-box.sev-A .hl-pin { background: var(--sev-a); } .hl-box.sev-B .hl-pin { background: var(--sev-b); } .hl-box.sev-C .hl-pin { background: var(--sev-c); }
+  .hl-box.resolved .hl-pin { background: var(--ok) !important; }
+
+  .comment-rail { display: flex; flex-direction: column; gap: 14px; padding-top: 4px; }
+  .comment-bubble { background: #cad5fb; color: #111827; border: none; border-radius: 18px; padding: 12px; box-shadow: 0 3px 12px rgba(17,24,39,.06); position: relative; cursor: pointer; transition: transform 0.14s ease, box-shadow 0.14s ease; }
+  .comment-bubble.sev-A { background: #f9d0ca; }
+  .comment-bubble.sev-B { background: #fae4b6; }
+  .comment-bubble.sev-C { background: #cad5fb; }
+  .comment-bubble.active { box-shadow: 0 0 0 2.5px #111827; transform: translateY(-1px); }
+  .comment-bubble.resolved { opacity: .72; background: #c4f3d8; }
+  .cb-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+  .badge { font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 99px; background: #ffffff; color: #111827; border: none; }
+  .badge-A { color: #be123c; }
+  .badge-B { color: #b45309; }
+  .badge-C { color: #4338ca; }
+  .cb-title { font-size: 14px; font-weight: 700; margin: 2px 0 8px; color: #111827; }
+  .four-part { display: flex; flex-direction: column; gap: 6px; font-size: 12.8px; color: #374151; background: #ffffff; border-radius: 13px; padding: 10px 12px; }
+  .fp-row { background: #f8fafc; border: 1px solid rgba(17,24,39,0.06); border-radius: 8px; padding: 7px 10px; }
+  .fp-row strong { color: #111827; }
+  mark.hl-err { background: #fee2e2; color: #991b1b; padding: 1px 4px; border-radius: 3px; font-weight: 700; }
+  mark.hl-warn { background: #fef3c7; color: #92400e; padding: 1px 4px; border-radius: 3px; font-weight: 700; }
+  mark.hl-fix { background: #dcfce7; color: #166534; padding: 1px 4px; border-radius: 3px; font-weight: 700; }
+  .diff-stack { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+  .diff-pane { border-radius: 7px; padding: 8px 10px; font-size: 12px; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; white-space: pre-wrap; word-break: break-word; }
+  .diff-before { background: var(--sev-a-bg); border: 1px solid var(--sev-a-bd); color: #7f1d1d; }
+  .diff-after { background: var(--ok-bg); border: 1px solid var(--ok-bd); color: #14532d; }
+  .diff-lbl { font-family: sans-serif; font-size: 10.5px; font-weight: 700; margin-bottom: 4px; display: flex; justify-content: space-between; align-items: center; }
+  .copy-btn { border: 1px solid var(--ok-bd); background: #fff; color: var(--ok); border-radius: 5px; padding: 1px 7px; font-size: 10.5px; cursor: pointer; font-weight: 700; }
+  .copy-btn:hover { background: var(--ok); color: #fff; }
+  .done-toggle { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--muted); cursor: pointer; }
+
+  /* 评分与矩阵 */
+  .score-hero { display: grid; grid-template-columns: 1.15fr 1fr; gap: 18px; margin-bottom: 18px; }
+  @media (max-width: 980px) { .score-hero { grid-template-columns: 1fr; } }
+  .score-panel { background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: #f8fafc; border-radius: 14px; padding: 22px 24px; }
+  .gauge-wrap { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; margin-top: 10px; }
+  .gauge-svg { width: 154px; height: 154px; flex-shrink: 0; }
+  .grade-pill { display: inline-block; padding: 3px 12px; border-radius: 99px; font-size: 13px; font-weight: 800; background: #f59e0b; color: #0f172a; margin-right: 6px; }
+  .tend-pill { display: inline-block; padding: 3px 12px; border-radius: 99px; font-size: 13px; font-weight: 800; background: #38bdf8; color: #0f172a; }
+  .sim-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 16px; }
+  .sim-box { background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.12); border-radius: 9px; padding: 10px 12px; }
+  .sim-box .s-num { font-size: 20px; font-weight: 800; color: #38bdf8; }
+  .sim-box .s-lbl { font-size: 11px; color: #94a3b8; }
+  .radar-panel { background: var(--card); backdrop-filter: blur(var(--glass-blur)); border: 1px solid var(--glass-border); border-radius: 14px; padding: 18px 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .score-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; margin-bottom: 18px; }
+  .score-item { background: var(--card); backdrop-filter: blur(var(--glass-blur)); border: 1px solid var(--glass-border); border-radius: 12px; padding: 12px 14px; }
+  .score-bar { height: 7px; background: rgba(148,163,184,0.28); border-radius: 99px; overflow: hidden; margin: 7px 0 5px; }
+  .score-fill { height: 100%; background: linear-gradient(90deg, #2563eb, #16a34a); }
+  .da-card { background: var(--sev-a-bg); border: 1px solid var(--sev-a-bd); border-left: 5px solid #e11d48; border-radius: 12px; padding: 16px 20px; margin-bottom: 18px; }
+  .da-card h2 { margin: 0 0 10px; font-size: 16px; color: var(--sev-a); }
+  .matrix-card { background: var(--card); backdrop-filter: blur(var(--glass-blur)); border: 1px solid var(--glass-border); border-radius: 14px; padding: 18px 22px; margin-bottom: 18px; overflow-x: auto; box-shadow: 0 4px 16px rgba(20,35,58,0.06); }
+  .matrix-card h2 { margin: 0 0 10px; font-size: 16px; font-family: var(--font-serif); }
+  table.audit-table { width: 100%; border-collapse: collapse; font-size: 12.8px; }
+  table.audit-table th, table.audit-table td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; vertical-align: top; }
+  table.audit-table th { background: var(--card-solid); font-weight: 700; }
+  .hidden { display: none !important; }
+  @media print { .sidebar, .topbar, .copy-btn { display: none !important; } .page-sheet-row { page-break-after: always; } }
+</style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:2px;"><path d="M6 3h8l4 4v14H6V3Zm8 0v5h4M9 13h6m-6 4h5"/></svg>
+      <div>ProfessorReview v4.1<small id="sb-subtitle"></small><span class="standalone-pill">● 真实教授直说 · 禁假大空</span></div>
+    </div>
+    <div class="progress-box">
+      <div class="progress-meta"><span>当前论文得分</span><span id="sb-score" style="color:#38bdf8;font-weight:800;">-- / 100</span></div>
+      <div class="progress-meta" style="margin-top:4px;"><span>批注修复进度</span><span id="prog-text">0 / 0</span></div>
+      <div class="progress-bar"><div class="progress-fill" id="prog-fill"></div></div>
+    </div>
+    <input class="search-input" id="search-box" type="text" placeholder="搜索编号、页码或关键词..." />
+    <div class="filter-group" id="filter-group">
+      <button class="filter-btn active" data-sev="ALL">全部</button>
+      <button class="filter-btn" data-sev="A">主要 A级</button>
+      <button class="filter-btn" data-sev="B">建议 B级</button>
+      <button class="filter-btn" data-sev="C">待核实 C级</button>
+    </div>
+    <div class="filter-group" id="persp-group">
+      <button class="filter-btn active" data-persp="ALL">全视角</button>
+      <button class="filter-btn" data-persp="编辑">编辑</button>
+      <button class="filter-btn" data-persp="方法论">方法论</button>
+      <button class="filter-btn" data-persp="硬错">实证硬错</button>
+    </div>
+    <div class="nav-title">核心主线与终审</div>
+    <ul class="nav-list" id="extra-nav-list"></ul>
+    <div class="nav-title">按原稿页定位批注</div>
+    <ul class="nav-list" id="nav-list"></ul>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="mode-tabs" id="mode-tabs">
+        <button class="mode-tab active" data-mode="core"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21a9 9 0 1 0-9-9 9 9 0 0 0 9 9Zm0-4a5 5 0 1 0-5-5 5 5 0 0 0 5 5Zm0-4a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z"/></svg> 研究问题与应用对照</button>
+        <button class="mode-tab" data-mode="word"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6V3Zm8 0v5h4M9 13h6m-6 4h5"/></svg> 原稿逐页批注</button>
+        <button class="mode-tab" data-mode="matrices"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4V4Zm0 5h16M4 14h16M9 9v11m6-11v11"/></svg> 专项与次要清单</button>
+        <button class="mode-tab" data-mode="score"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5m0 14h16M8 16v-4m4 4V8m4 8v-7"/></svg> 综合评分与终审</button>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;" id="topbar-stats"></div>
+    </header>
+    <section id="view-core"></section>
+    <section id="view-word" class="hidden"></section>
+    <section id="view-matrices" class="hidden"></section>
+    <section id="view-score" class="hidden"></section>
+  </main>
+
+<script>
+const REPORT_DATA = {
+  "storageKey": "professor_review_demo_v41",
+  "manuscript": "Thermal Comfort in Cold-Region Hospitals (Real-Professor Demo)",
+  "applicationOneLiner": "服务于寒冷地区医院产科暖通运维与建筑设计师，在冬夏候诊厅与产科病房场景下，解决不同孕期及受孕方式孕妇温控基准缺失的问题。",
+  "rqAlignment": [
+    {
+      "rq": "不同孕期及产后孕妇在寒冷地区医院中的热中性温度与可接受范围如何变化？",
+      "conclusion": "结论第 2 条称产后中性温度回升至 22.5 °C 且舒适范围“适度变宽”；但第 3 条给出的产后区间为 20.49–25.63 °C（仅 5.14 °C 宽）。",
+      "completeness": "前后矛盾（需立即修订）",
+      "evidence": "Table 5 / Table 6 / Fig. 7（三项指标均显示产后舒适带比晚孕更窄）",
+      "rewrite": "During the postpartum period, neutral SET* rebounded to 22.52 °C, while the 80% acceptable range remained narrow (20.49–25.63 °C), indicating persistently elevated thermal sensitivity."
+    },
+    {
+      "rq": "自然受孕与辅助生殖（ART）孕妇的热舒适响应是否存在显著差异？",
+      "conclusion": "结论第 5 条写 ART 显著更敏感且中性温度更高（22.64 °C vs. 21.38 °C）。",
+      "completeness": "数字打架 + 缺显著性检验",
+      "evidence": "Sec. 3.3 方程算得 23.17 °C vs. 22.29 °C，且未做斜率交互项检验与孕期/季节控混杂",
+      "rewrite": "统一 Table 7 与方程算出的中性温度，并补充控制孕期与季节后的交互项回归 p 值后再定性是否“显著”。"
+    }
+  ],
+  "appAlignment": [
+    {
+      "pos": "引言",
+      "excerpt": "旨在为寒冷地区医院产科空间提供基于孕期与受孕方式的环境调控依据。",
+      "diagnosis": "问题切口明确，但把“受孕方式差异”放进标题后，正文仅用 13 行结果草草收尾，头重脚轻。",
+      "fix": "要么补齐 ART 组混杂控制与可接受区间，要么将标题副标题降格为探索性亚组分析。"
+    },
+    {
+      "pos": "摘要",
+      "excerpt": "Moreover, thermal comfort requirements also vary depending on the method of conception.",
+      "diagnosis": "空话一句！连自然受孕与 ART 差了多少度、谁偏暖一个数字都没写，审稿人读完摘要抓不到核心定量结论。",
+      "fix": "补上核对后的确切中性温度差值与斜率比较（如 23.17 °C vs. 22.29 °C）。"
+    },
+    {
+      "pos": "结尾 / 4.3 节",
+      "excerpt": "产后病房温度建议维持在约 26 °C；结论第 1 条自称 year-round 全年实测。",
+      "diagnosis": "实测产后 80% 可接受上限只有 25.63 °C，推荐 26 °C 直接超标；且仅测了冬夏各 1 个月，不能叫全年实测。",
+      "fix": "将产后病房建议改回实测舒适带内的 22.5–25.0 °C，并将 year-round 改为 winter and summer。"
+    }
+  ],
+  "issues": [
+    {
+      "id": "M-1",
+      "severity": "A",
+      "penalty": 6.0,
+      "isImage": false,
+      "category": "实证数字闭环",
+      "perspective": "实证硬错核查",
+      "location": "P7 Sec. 3.3 · P8 Table 7 · P10 Conclusions #5",
+      "title": "表 7 中性温度与自己回归方程算出来差了近 1 °C，三处自相矛盾",
+      "professorBlunt": "你这方程和表格连自己都对不上账——拿计算器按两下就能抓包：3.158÷0.1417=22.29 °C，4.008÷0.1730=23.17 °C，你表 7 和结论里凭空写成 21.38 和 22.64，这 0.9 °C 的差额哪来的？",
+      "stuckWhere": "Sec. 3.3 正文写 22.3 °C / 23.2 °C（和方程一致），但 Table 7 和 Conclusions 第 5 条写成 21.38 °C / 22.64 °C。",
+      "ifNotFixed": "这是标题核心卖点的唯一关键表，审稿人随手一算就会质疑全篇数据是不是拼凑的，直接给 Major Revision 甚至 Reject。",
+      "easiestFix": "核对原始脚本：若方程正确，将 Table 7 与结论第 5 条统一改回 22.29 °C / 23.17 °C，并在摘要中同步补齐这两个数字。",
+      "beforeText": "Table 7: Natural conception nSET* = 21.38 °C; Assisted conception nSET* = 22.64 °C.",
+      "afterText": "Table 7: Natural conception nSET* = 22.29 °C (from y = 0.1417x - 3.158); Assisted conception nSET* = 23.17 °C (from y = 0.1730x - 4.008)."
+    },
+    {
+      "id": "M-2",
+      "severity": "A",
+      "penalty": 5.0,
+      "isImage": false,
+      "category": "样本与入组一致性",
+      "perspective": "实证硬错核查",
+      "location": "P3 Sec. 2.3 · P4 Sec. 3.1.2 · Table 3 & 4",
+      "title": "总样本量加法少了 4 份，且把 8 位超龄受试者放进了自己划定的排除范围",
+      "professorBlunt": "总样本到底是 706 还是 702？367+335=702，正文写中孕 192 人，表 3 又写 196 人；而且 2.3 节白纸黑字只收 18–45 岁，表里却大摇大摆塞了 8 个 46–50 岁的人。",
+      "stuckWhere": "Sec. 3.1.2 声称 706 份有效问卷，但冬夏相加 367+335=702、四阶段相加 184+192+184+142=702；Table 3 含 46–50 岁共 8 人，违反 Sec. 2.3 的 18–45 岁入组标准。",
+      "ifNotFixed": "基础账目错误会立刻让审稿人贴上“sloppy data hygiene（数据处理粗糙）”标签，连带怀疑后续所有统计结果。",
+      "easiestFix": "回查原始数据集统一冬夏与中孕样本数（706 还是 702），并将 Sec. 2.3 的年龄入组标准据实改为 18–50 years（或剔除 8 人后重算）。",
+      "beforeText": "Inclusion criteria: (1) women aged 18–45 years... 367 valid questionnaires in winter and 335 in summer (total 706).",
+      "afterText": "Inclusion criteria: (1) women aged 18–50 years... [核实后填入严格加总等于总样本的冬/夏与中孕确切人数]."
+    },
+    {
+      "id": "M-3",
+      "severity": "A",
+      "penalty": 5.5,
+      "isImage": false,
+      "category": "方法学与混杂控制",
+      "perspective": "方法论/魔鬼代言人",
+      "location": "P7 Sec. 3.3 · P9 Sec. 4.2 · P10 Conclusions #5",
+      "title": "冬夏与四孕期混在一起比较 ART vs 自然受孕，且未做交互项显著性检验",
+      "professorBlunt": "你把冬夏两季、四个孕期全倒进一个锅里，拿 86 个 ART 和 620 个自然受孕各画一条线，连斜率差 p 值都没算，怎么敢说“受孕方式有显著影响”？万一 ART 组早孕或夏季样本偏多呢？",
+      "stuckWhere": "未交代 86 例 ART 在冬夏与四孕期的分布，未检验斜率 0.1730 vs 0.1417 的交互项显著性；4.2 节还凭空提了一句全文从未算过的“ART 舒适带更窄”。",
+      "ifNotFixed": "方法学审稿人看到这里必让你补控混杂回归并检验交互项，否则不认你的核心标题主张。",
+      "easiestFix": "补一张 ART vs Natural 季节/孕期基线分布表，加跑个体级回归 TSV ~ SET* × Conception + Stage + Season 报告交互项 p 值，并删掉 4.2 节无中生有的“更窄舒适带”。",
+      "beforeText": "Conception method had a significant influence on thermal sensation responses... the narrower thermal comfort range observed in ART pregnancies.",
+      "afterText": "After controlling for gestational stage and season (interaction p = [待填]), ART pregnancies showed a higher neutral SET* ([23.17] °C vs. [22.29] °C)."
+    },
+    {
+      "id": "M-4",
+      "severity": "A",
+      "penalty": 4.5,
+      "isImage": false,
+      "category": "结论一致性与应用边界",
+      "perspective": "编辑/Desk-Reject",
+      "location": "P10 Sec. 4.3 & Sec. 5 Conclusions #1–#3",
+      "title": "结论前后 6 行自打脸（产后舒适带变宽 vs 变窄），病房推荐 26 °C 超出实测上限",
+      "professorBlunt": "你结论第 2 条刚说完产后舒适带“适度变宽”，往下数 6 行第 3 条自己列的区间明明从 6.00 °C 缩到了 5.14 °C！4.3 节建议产后病房调到 26 °C，更是直接超了你自己测出来的 25.63 °C 上限。",
+      "stuckWhere": "Conclusions #2 写 moderately widened，但 #3 晚孕 19.96–25.96 °C (宽 6.00 °C) 缩至产后 20.49–25.63 °C (宽 5.14 °C)；且仅测冬夏各 1 个月却自称 year-round。",
+      "ifNotFixed": "编辑和审稿人最先读的就是摘要和结论，结论内部自相矛盾会极大拉低录用信心。",
+      "easiestFix": "把第 2 条改为 remained narrow (20.49–25.63 °C)，第 1 条 year-round 改为 winter and summer，4.3 节产后病房建议改回 22.5–25.0 °C。",
+      "beforeText": "Based on year-round field measurements... the comfort range moderately widened... ward temperatures should be maintained at approximately 26 °C.",
+      "afterText": "Based on winter and summer field measurements... the acceptable range remained narrow (20.49–25.63 °C)... ward temperatures should be maintained within 22.5–25.0 °C."
+    },
+    {
+      "id": "M-5",
+      "severity": "B",
+      "penalty": 1.8,
+      "isImage": false,
+      "category": "公式与表题准确性",
+      "perspective": "实证硬错核查",
+      "location": "P5 Sec. 3.2.1 · P6 Table 5 & Table 6 / Fig. 6",
+      "title": "表 5 算的是 MTSV 却写成 TCV；表 6/图 6 明明是二次曲线却标成“线性关系”",
+      "professorBlunt": "典型复制粘贴忘了改字：表 5 区间还全写反了（30.32–13.98），表 6 表头写着 Linear equation，里面塞的全是 x² 二次多项式。",
+      "stuckWhere": "用表 5 方程令 y=±1 恰好得 13.98 与 30.32，说明是 MTSV ∈ [-1, +1] 而非正文写的 TCV ∈ [-1, +1]；Table 6 & Fig. 6 标题误标 Linear。",
+      "ifNotFixed": "虽不至于单独拒稿，但叠加前面的算术错误会加深审稿人对稿件粗心大意的印象。",
+      "easiestFix": "3.2.1 节把 TCV 改为 MTSV，表 5 区间改回从小到大；Table 6 与 Fig. 6 的 Linear 全部改为 Quadratic。",
+      "beforeText": "Table 6: Linear relationship between MTCV and SET* | Linear equation: y = -0.01952x² + 1.012x - 12.52",
+      "afterText": "Table 6: Quadratic relationship between MTCV and SET* | Quadratic equation: y = -0.01952x² + 1.012x - 12.52"
+    }
+  ],
+  "annotatedPages": [
+    {
+      "page": 4,
+      "label": "P4 样本特征与 Table 3",
+      "img": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4MjAiIGhlaWdodD0iMTA2MCIgdmlld0JveD0iMCAwIDgyMCAxMDYwIj4KICAgICAgPHJlY3Qgd2lkdGg9IjgyMCIgaGVpZ2h0PSIxMDYwIiBmaWxsPSIjZmZmZmZmIi8+CiAgICAgIDxyZWN0IHg9IjI4IiB5PSIyOCIgd2lkdGg9Ijc2NCIgaGVpZ2h0PSIxMDA0IiByeD0iMTAiIGZpbGw9IiNmY2ZkZmYiIHN0cm9rZT0iI2UyZThmMCIgc3Ryb2tlLXdpZHRoPSIyIi8+CiAgICAgIDx0ZXh0IHg9IjQ4IiB5PSI3MiIgZm9udC1mYW1pbHk9IkludGVyLHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTQiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiM2NDc0OGIiPk1BTlVTQ1JJUFQgUFJFLVNVQk1JU1NJT04gUFJPT0YgwrcgUEFHRSA0PC90ZXh0PgogICAgICA8bGluZSB4MT0iNDgiIHkxPSI4NiIgeDI9Ijc3MiIgeTI9Ijg2IiBzdHJva2U9IiNjYmQ1ZTEiIHN0cm9rZS13aWR0aD0iMS41Ii8+CiAgICAgIDx0ZXh0IHg9IjQ4IiB5PSIxMTQiIGZvbnQtZmFtaWx5PSJHZW9yZ2lhLHNlcmlmIiBmb250LXNpemU9IjIwIiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMGYxNzJhIj4zLjEuMiBQYXJ0aWNpcGFudCBjaGFyYWN0ZXJpc3RpY3MgJiBUYWJsZSAzPC90ZXh0PgogICAgICA8dGV4dCB4PSI0OCIgeT0iMTMwIiBmb250LWZhbWlseT0iR2VvcmdpYSxzZXJpZiIgZm9udC1zaXplPSIxNyIgZmlsbD0iIzMzNDE1NSI+QSB0b3RhbCBvZiA3MzYgcXVlc3Rpb25uYWlyZXMgd2VyZSBkaXN0cmlidXRlZCwgb2Ygd2hpY2ggNzA2IHdlcmUgcmV0dXJuZWQgYXMgdmFsaWQuPC90ZXh0Pjx0ZXh0IHg9IjQ4IiB5PSIxNjQiIGZvbnQtZmFtaWx5PSJHZW9yZ2lhLHNlcmlmIiBmb250LXNpemU9IjE3IiBmaWxsPSIjMzM0MTU1Ij5BbW9uZyB0aGVtLCAzNjcgdmFsaWQgcXVlc3Rpb25uYWlyZXMgd2VyZSBjb2xsZWN0ZWQgaW4gd2ludGVyIGFuZCAzMzUgaW4gc3VtbWVyLjwvdGV4dD48dGV4dCB4PSI0OCIgeT0iMTk4IiBmb250LWZhbWlseT0iR2VvcmdpYSxzZXJpZiIgZm9udC1zaXplPSIxNyIgZmlsbD0iIzMzNDE1NSI+VGhlIG51bWJlcnMgaW4gZWFybHksIG1pZCwgbGF0ZSBwcmVnbmFuY3kgYW5kIHBvc3RwYXJ0dW0gd2VyZSAxODQsIDE5MiwgMTg0LCBhbmQgMTQyLjwvdGV4dD48dGV4dCB4PSI0OCIgeT0iMjMyIiBmb250LWZhbWlseT0iR2VvcmdpYSxzZXJpZiIgZm9udC1zaXplPSIxNyIgZmlsbD0iIzMzNDE1NSI+PC90ZXh0Pjx0ZXh0IHg9IjQ4IiB5PSIyNjYiIGZvbnQtZmFtaWx5PSJHZW9yZ2lhLHNlcmlmIiBmb250LXNpemU9IjE3IiBmaWxsPSIjMzM0MTU1Ij5UYWJsZSAzLiBTdWJqZWN0IGluZm9ybWF0aW9uIGFjcm9zcyBwcmVnbmFuY3kgc3RhZ2VzIChJbmNsdXNpb246IGFnZWQgMTgtNDUgeXIpOjwvdGV4dD48dGV4dCB4PSI0OCIgeT0iMzAwIiBmb250LWZhbWlseT0iR2VvcmdpYSxzZXJpZiIgZm9udC1zaXplPSIxNyIgZmlsbD0iIzMzNDE1NSI+ICBGaXJzdCB0cmltZXN0ZXIgIChuPTE4NCkgfCAxOC00NSB5cjogMTgzIHwgNDYtNTAgeXI6IG49MTwvdGV4dD48dGV4dCB4PSI0OCIgeT0iMzM0IiBmb250LWZhbWlseT0iR2VvcmdpYSxzZXJpZiIgZm9udC1zaXplPSIxNyIgZmlsbD0iIzMzNDE1NSI+ICBTZWNvbmQgdHJpbWVzdGVyIChuPTE5NikgfCAxOC00NSB5cjogMTk0IHwgNDYtNTAgeXI6IG49MjwvdGV4dD48dGV4dCB4PSI0OCIgeT0iMzY4IiBmb250LWZhbWlseT0iR2VvcmdpYSxzZXJpZiIgZm9udC1zaXplPSIxNyIgZmlsbD0iIzMzNDE1NSI+ICBUaGlyZCB0cmltZXN0ZXIgIChuPTE4NCkgfCAxOC00NSB5cjogMTgyIHwgNDYtNTAgeXI6IG49MjwvdGV4dD48dGV4dCB4PSI0OCIgeT0iNDAyIiBmb250LWZhbWlseT0iR2VvcmdpYSxzZXJpZiIgZm9udC1zaXplPSIxNyIgZmlsbD0iIzMzNDE1NSI+ICBQb3N0cGFydHVtICAgICAgIChuPTE0MikgfCAxOC00NSB5cjogMTM5IHwgNDYtNTAgeXI6IG49MzwvdGV4dD4KICAgIDwvc3ZnPg==",
+      "anchors": [
+        {
+          "anchorId": "anc-4-M-2",
+          "issueId": "M-2",
+          "rects": [
+            {
+              "x": 5,
+              "y": 14,
+              "w": 90,
+              "h": 14
+            },
+            {
+              "x": 5,
+              "y": 32,
+              "w": 90,
+              "h": 15
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page": 8,
+      "label": "P8 受孕方式回归与 Table 7",
+      "img": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4MjAiIGhlaWdodD0iMTA2MCIgdmlld0JveD0iMCAwIDgyMCAxMDYwIj4KICAgICAgPHJlY3Qgd2lkdGg9IjgyMCIgaGVpZ2h0PSIxMDYwIiBmaWxsPSIjZmZmZmZmIi8+CiAgICAgIDxyZWN0IHg9IjI4IiB5PSIyOCIgd2lkdGg9Ijc2NCIgaGVpZ2h0PSIxMDA0IiByeD0iMTAiIGZpbGw9IiNmY2ZkZmYiIHN0cm9rZT0iI2UyZThmMCIgc3Ryb2tlLXdpZHRoPSIyIi8+CiAgICAgIDx0ZXh0IHg9IjQ4IiB5PSI3MiIgZm9udC1mYW1pbHk9IkludGVyLHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTQiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiM2NDc0OGIiPk1BTlVTQ1JJUFQgUFJFLVNVQk1JU1NJT04gUFJPT0YgwrcgUEFHRSA4PC90ZXh0PgogICAgICA8bGluZSB4MT0iNDgiIHkxPSI4NiIgeDI9Ijc3MiIgeTI9Ijg2IiBzdHJva2U9IiNjYmQ1ZTEiIHN0cm9rZS13aWR0aD0iMS41Ii8+CiAgICAgIDx0ZXh0IHg9IjQ4IiB5PSIxMTQiIGZvbnQtZmFtaWx5PSJHZW9yZ2lhLHNlcmlmIiBmb250LXNpemU9IjIwIiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMGYxNzJhIj4zLjMgTVRTViB2cy4gU0VUKiBieSBDb25jZXB0aW9uIE1ldGhvZCAmIFRhYmxlIDc8L3RleHQ+CiAgICAgIDx0ZXh0IHg9IjQ4IiB5PSIxMzAiIGZvbnQtZmFtaWx5PSJHZW9yZ2lhLHNlcmlmIiBmb250LXNpemU9IjE3IiBmaWxsPSIjMzM0MTU1Ij5OYXR1cmFsIGNvbmNlcHRpb24gcmVncmVzc2lvbjogIHkgPSAwLjE0MTd4IC0gMy4xNTggICAoUl4yID0gMC44ODY3LCBwIDwgMC4wMDAxKTwvdGV4dD48dGV4dCB4PSI0OCIgeT0iMTY0IiBmb250LWZhbWlseT0iR2VvcmdpYSxzZXJpZiIgZm9udC1zaXplPSIxNyIgZmlsbD0iIzMzNDE1NSI+QVJUIGNvbmNlcHRpb24gcmVncmVzc2lvbjogICAgICB5ID0gMC4xNzMweCAtIDQuMDA4ICAgKFJeMiA9IDAuODk5OCwgcCA8IDAuMDAwMSk8L3RleHQ+PHRleHQgeD0iNDgiIHk9IjE5OCIgZm9udC1mYW1pbHk9Ikdlb3JnaWEsc2VyaWYiIGZvbnQtc2l6ZT0iMTciIGZpbGw9IiMzMzQxNTUiPlRleHQgU2VjLiAzLjMgcmVwb3J0czogbmV1dHJhbCBTRVQqIGFyb3VuZCAyMi4zIEMgKE5hdHVyYWwpIGFuZCAyMy4yIEMgKEFSVCkuPC90ZXh0Pjx0ZXh0IHg9IjQ4IiB5PSIyMzIiIGZvbnQtZmFtaWx5PSJHZW9yZ2lhLHNlcmlmIiBmb250LXNpemU9IjE3IiBmaWxsPSIjMzM0MTU1Ij48L3RleHQ+PHRleHQgeD0iNDgiIHk9IjI2NiIgZm9udC1mYW1pbHk9Ikdlb3JnaWEsc2VyaWYiIGZvbnQtc2l6ZT0iMTciIGZpbGw9IiMzMzQxNTUiPlRhYmxlIDcuIExpbmVhciByZWxhdGlvbnNoaXAgYmV0d2VlbiBNVFNWIGFuZCBTRVQqOjwvdGV4dD48dGV4dCB4PSI0OCIgeT0iMzAwIiBmb250LWZhbWlseT0iR2VvcmdpYSxzZXJpZiIgZm9udC1zaXplPSIxNyIgZmlsbD0iIzMzNDE1NSI+ICBOYXR1cmFsIGNvbmNlcHRpb24gIHwgeSA9IDAuMTQxN3ggLSAzLjE1OCB8IFJeMiA9IDAuODg2NyB8IG5TRVQqID0gMjEuMzggQzwvdGV4dD48dGV4dCB4PSI0OCIgeT0iMzM0IiBmb250LWZhbWlseT0iR2VvcmdpYSxzZXJpZiIgZm9udC1zaXplPSIxNyIgZmlsbD0iIzMzNDE1NSI+ICBBc3Npc3RlZCBjb25jZXB0aW9uIHwgeSA9IDAuMTczMHggLSA0LjAwOCB8IFJeMiA9IDAuODk5OCB8IG5TRVQqID0gMjIuNjQgQzwvdGV4dD48dGV4dCB4PSI0OCIgeT0iMzY4IiBmb250LWZhbWlseT0iR2VvcmdpYSxzZXJpZiIgZm9udC1zaXplPSIxNyIgZmlsbD0iIzMzNDE1NSI+PC90ZXh0Pjx0ZXh0IHg9IjQ4IiB5PSI0MDIiIGZvbnQtZmFtaWx5PSJHZW9yZ2lhLHNlcmlmIiBmb250LXNpemU9IjE3IiBmaWxsPSIjMzM0MTU1Ij5Ob3RlOiBQb29sZWQgd2ludGVyICsgc3VtbWVyICsgNCBnZXN0YXRpb25hbCBzdGFnZXMgd2l0aG91dCBpbnRlcmFjdGlvbiBwLXZhbHVlLjwvdGV4dD4KICAgIDwvc3ZnPg==",
+      "anchors": [
+        {
+          "anchorId": "anc-8-M-1",
+          "issueId": "M-1",
+          "rects": [
+            {
+              "x": 5,
+              "y": 29,
+              "w": 90,
+              "h": 12
+            }
+          ]
+        },
+        {
+          "anchorId": "anc-8-M-3",
+          "issueId": "M-3",
+          "rects": [
+            {
+              "x": 5,
+              "y": 13,
+              "w": 90,
+              "h": 12
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page": 10,
+      "label": "P10 调控建议与 Conclusions",
+      "img": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4MjAiIGhlaWdodD0iMTA2MCIgdmlld0JveD0iMCAwIDgyMCAxMDYwIj4KICAgICAgPHJlY3Qgd2lkdGg9IjgyMCIgaGVpZ2h0PSIxMDYwIiBmaWxsPSIjZmZmZmZmIi8+CiAgICAgIDxyZWN0IHg9IjI4IiB5PSIyOCIgd2lkdGg9Ijc2NCIgaGVpZ2h0PSIxMDA0IiByeD0iMTAiIGZpbGw9IiNmY2ZkZmYiIHN0cm9rZT0iI2UyZThmMCIgc3Ryb2tlLXdpZHRoPSIyIi8+CiAgICAgIDx0ZXh0IHg9IjQ4IiB5PSI3MiIgZm9udC1mYW1pbHk9IkludGVyLHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTQiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiM2NDc0OGIiPk1BTlVTQ1JJUFQgUFJFLVNVQk1JU1NJT04gUFJPT0YgwrcgUEFHRSAxMDwvdGV4dD4KICAgICAgPGxpbmUgeDE9IjQ4IiB5MT0iODYiIHgyPSI3NzIiIHkyPSI4NiIgc3Ryb2tlPSIjY2JkNWUxIiBzdHJva2Utd2lkdGg9IjEuNSIvPgogICAgICA8dGV4dCB4PSI0OCIgeT0iMTE0IiBmb250LWZhbWlseT0iR2VvcmdpYSxzZXJpZiIgZm9udC1zaXplPSIyMCIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzBmMTcyYSI+NC4zIFJlY29tbWVuZGF0aW9ucyAmIDUuIENvbmNsdXNpb25zPC90ZXh0PgogICAgICA8dGV4dCB4PSI0OCIgeT0iMTMwIiBmb250LWZhbWlseT0iR2VvcmdpYSxzZXJpZiIgZm9udC1zaXplPSIxNyIgZmlsbD0iIzMzNDE1NSI+NC4zIFdhcmQgY29udHJvbDogRm9yIHBvc3RwYXJ0dW0gd29tZW4sIHdhcmQgdGVtcGVyYXR1cmVzIHNob3VsZCBiZSBtYWludGFpbmVkPC90ZXh0Pjx0ZXh0IHg9IjQ4IiB5PSIxNjQiIGZvbnQtZmFtaWx5PSJHZW9yZ2lhLHNlcmlmIiBmb250LXNpemU9IjE3IiBmaWxsPSIjMzM0MTU1Ij5hdCBhcHByb3hpbWF0ZWx5IDI2IEMgdG8gZW5zdXJlIGNvbWZvcnQgYW5kIHNhZmV0eSBkdXJpbmcgcGh5c2ljYWwgcmVjb3ZlcnkuPC90ZXh0Pjx0ZXh0IHg9IjQ4IiB5PSIxOTgiIGZvbnQtZmFtaWx5PSJHZW9yZ2lhLHNlcmlmIiBmb250LXNpemU9IjE3IiBmaWxsPSIjMzM0MTU1Ij48L3RleHQ+PHRleHQgeD0iNDgiIHk9IjIzMiIgZm9udC1mYW1pbHk9Ikdlb3JnaWEsc2VyaWYiIGZvbnQtc2l6ZT0iMTciIGZpbGw9IiMzMzQxNTUiPjUuIENvbmNsdXNpb25zOjwvdGV4dD48dGV4dCB4PSI0OCIgeT0iMjY2IiBmb250LWZhbWlseT0iR2VvcmdpYSxzZXJpZiIgZm9udC1zaXplPSIxNyIgZmlsbD0iIzMzNDE1NSI+4oCiIEJhc2VkIG9uIHllYXItcm91bmQgZmllbGQgbWVhc3VyZW1lbnRzIGluIHR3byByZXByZXNlbnRhdGl2ZSBob3NwaXRhbHMuLi48L3RleHQ+PHRleHQgeD0iNDgiIHk9IjMwMCIgZm9udC1mYW1pbHk9Ikdlb3JnaWEsc2VyaWYiIGZvbnQtc2l6ZT0iMTciIGZpbGw9IiMzMzQxNTUiPuKAoiBEdXJpbmcgdGhlIHBvc3RwYXJ0dW0gcGVyaW9kLCBuZXV0cmFsIFNFVCogcmVib3VuZGVkIHRvIDIyLjUgQyBhbmQgdGhlPC90ZXh0Pjx0ZXh0IHg9IjQ4IiB5PSIzMzQiIGZvbnQtZmFtaWx5PSJHZW9yZ2lhLHNlcmlmIiBmb250LXNpemU9IjE3IiBmaWxsPSIjMzM0MTU1Ij4gIGNvbWZvcnQgcmFuZ2UgbW9kZXJhdGVseSB3aWRlbmVkLCBzdWdnZXN0aW5nIHJlY292ZXJ5IHRvd2FyZCBiYXNlbGluZS48L3RleHQ+PHRleHQgeD0iNDgiIHk9IjM2OCIgZm9udC1mYW1pbHk9Ikdlb3JnaWEsc2VyaWYiIGZvbnQtc2l6ZT0iMTciIGZpbGw9IiMzMzQxNTUiPuKAoiBNYXJrZWRseSBuYXJyb3dlciByYW5nZXMgd2VyZSBvYnNlcnZlZCBpbiBsYXRlIHByZWduYW5jeSAoMTkuOTYtMjUuOTYgQyk8L3RleHQ+PHRleHQgeD0iNDgiIHk9IjQwMiIgZm9udC1mYW1pbHk9Ikdlb3JnaWEsc2VyaWYiIGZvbnQtc2l6ZT0iMTciIGZpbGw9IiMzMzQxNTUiPiAgYW5kIHRoZSBwb3N0cGFydHVtIHBlcmlvZCAoMjAuNDktMjUuNjMgQykuPC90ZXh0PgogICAgPC9zdmc+",
+      "anchors": [
+        {
+          "anchorId": "anc-10-M-4",
+          "issueId": "M-4",
+          "rects": [
+            {
+              "x": 5,
+              "y": 13,
+              "w": 90,
+              "h": 10
+            },
+            {
+              "x": 5,
+              "y": 29,
+              "w": 90,
+              "h": 18
+            }
+          ]
+        },
+        {
+          "anchorId": "anc-10-M-5",
+          "issueId": "M-5",
+          "rects": [
+            {
+              "x": 5,
+              "y": 50,
+              "w": 90,
+              "h": 8
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "extraTables": [
+    {
+      "title": "五项实务免检原则核验（严格遵守，零误报）",
+      "headers": [
+        "免检项",
+        "执行状态",
+        "说明"
+      ],
+      "rows": [
+        [
+          "CRediT / 利益冲突 / 数据声明 / AI声明",
+          "已免检",
+          "系统自动生成，禁止报缺与扣分"
+        ],
+        [
+          "正文未写伦理批号",
+          "已放宽",
+          "正文已提及伦理委员会批准与知情同意，绝不判 A 级硬伤"
+        ],
+        [
+          "引用编号前无空格惯例",
+          "已尊重",
+          "如 patients[1,2] 不报排版错"
+        ],
+        [
+          "图片内部读数复核提示",
+          "已启用",
+          "凡涉图片细节自动附 AI 识图局限人工终核提醒"
+        ],
+        [
+          "旧版标准年份引用",
+          "已放宽",
+          "聚焦参考文献真实性与相关性，不因旧标准年份扣分"
+        ]
+      ]
+    }
+  ],
+  "verdict": {
+    "decision": "Major Revision · 排雷后可投",
+    "tendency": "Major Revision",
+    "professorTake": "这篇稿子临床切口抓得挺准，700 多份孕产妇现场配对问卷也确实辛苦采了。但现在有三个会直接招致大修甚至拒稿的硬坎：① 标题主打“受孕方式差异”，结果表 7 里的中性温度和自己的回归方程差了将近 1 °C，且没控孕期/季节混杂、没算交互项 p 值；② 总样本 706 vs 702 加法对不上，还把 8 个 46–50 岁受试者放进了自己写的 18–45 岁排除线里；③ 结论刚说产后舒适带“变宽”，隔 6 行自己的数据却明明“变窄”，病房还推荐了超标的 26 °C。把这几处账目和统计补实，文章立马硬气很多。",
+    "summary": "实测数据稀缺且场景有价值，但存在方程-表格数字冲突、样本量加总不一致、ART 亚组缺混杂控制与结论内部自相矛盾四项 A 级硬伤，修复后冲击 BAE / ENB 竞争力极强。",
+    "scholarEval": [
+      {
+        "dim": "问题与主线",
+        "score": 3.8,
+        "weight": 15,
+        "note": "临床切口好，但 ART 占比过轻与标题权重不匹配"
+      },
+      {
+        "dim": "方法与识别",
+        "score": 2.9,
+        "weight": 20,
+        "note": "ART vs 自然受孕未控季节与孕期混杂，缺斜率交互项检验"
+      },
+      {
+        "dim": "数据与账目",
+        "score": 2.4,
+        "weight": 20,
+        "note": "表 7 中性温度与方程差 0.9 °C，总样本 706 vs 702 矛盾"
+      },
+      {
+        "dim": "结论闭环",
+        "score": 2.8,
+        "weight": 15,
+        "note": "结论第 2/3 条自相矛盾，4.3 节 26 °C 建议超实测上限"
+      },
+      {
+        "dim": "图表与公式",
+        "score": 3.3,
+        "weight": 15,
+        "note": "表 5 错标 TCV 且区间写反，表 6 错标 Linear"
+      },
+      {
+        "dim": "应用落地",
+        "score": 3.6,
+        "weight": 15,
+        "note": "产科分区调控思路清晰，修正温控数值后可操作性强"
+      }
+    ],
+    "devilsAdvocate": [
+      {
+        "q": "你的 86 个 ART 孕妇是不是大多在早孕或夏季采的？如果是，你看到的 0.9 °C 差值根本不是 ART 效应，而是孕期/季节混杂。",
+        "defense": "补一张 ART vs Natural 季节与孕期交叉表，并跑控制 Stage 与 Season 的个体级交互回归给出确切 p 值。"
+      },
+      {
+        "q": "表 7 的 21.38/22.64 °C 和你紧挨着的回归方程算出来的 22.29/23.17 °C 对不上，我怎么相信其他表格里的数字没填错？",
+        "defense": "立刻用脚本全表复算 Table 2–Table 7 所有派生指标，确保方程、表格、正文、摘要四处零误差对齐。"
+      },
+      {
+        "q": "你测出产后 80% 可接受上限只有 25.63 °C，为什么 4.3 节反而建议医院把产后病房调到 26 °C？",
+        "defense": "将产后病房推荐区间收窄并锚定回实测舒适带 22.5–25.0 °C，实现数据与建议严丝合缝。"
+      }
+    ],
+    "top3": [
+      "立即核对原始回归脚本，统一 Sec. 3.3、Table 7、摘要与结论中的自然受孕 / ART 中性温度（22.29 °C vs. 23.17 °C）。",
+      "补跑控制孕期与季节的个体级交互回归（TSV ~ SET* × Conception + Stage + Season），给出 ART 差异的真实统计检验 p 值。",
+      "统一全文有效样本总数（706 vs 702）与年龄范围（18–50 yr），并修正结论第 2/3 条自相矛盾及 4.3 节 26 °C 超标建议。"
+    ]
+  }
+};
+
+(function init() {
+  const saved = JSON.parse(localStorage.getItem(REPORT_DATA.storageKey) || "{}");
+  const CKEY = "ra_audit_closure_v1_" + (REPORT_DATA.storageKey || "default");
+  let closureMap = {};
+  try { closureMap = JSON.parse(localStorage.getItem(CKEY) || "{}") || {}; } catch (_) {}
+  const issueMap = Object.fromEntries(REPORT_DATA.issues.map(it => [it.id, it]));
+  const isHttpStandalone = window.self === window.top && location.protocol.startsWith("http");
+  let auditSyncTimer = null;
+  const syncAuditState = () => {
+    if (!isHttpStandalone) return;
+    const badge = document.getElementById("auditSyncBadge");
+    if (badge) badge.textContent = "同步中...";
+    clearTimeout(auditSyncTimer);
+    auditSyncTimer = setTimeout(async () => {
+      try {
+        const r = await fetch("/api/sync", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ storageKey: REPORT_DATA.storageKey, saved, closureMap, updated_at: new Date().toISOString() }),
+        });
+        if (r.ok && badge) badge.textContent = "● 已自动同步 JSON";
+      } catch (_) {
+        if (badge) badge.textContent = "本地缓存";
+      }
+    }, 200);
+  };
+  document.getElementById("sb-subtitle").textContent = REPORT_DATA.manuscript;
+  const esc = s => String(s || "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+  const cnt = sev => REPORT_DATA.issues.filter(i => i.severity === sev).length;
+
+  function calcScores() {
+    const dims = (REPORT_DATA.verdict && REPORT_DATA.verdict.scholarEval) || [];
+    const totalW = dims.reduce((a, d) => a + (d.weight || 12.5), 0) || 100;
+    const baseScore = dims.length ? dims.reduce((a, d) => a + (d.score / 5) * (d.weight || 12.5), 0) / totalW * 100 : 80;
+    const gainFor = it => it.penalty !== undefined ? it.penalty : (it.severity === "A" ? 2.5 : (it.severity === "B" ? 0.6 : 0));
+    const gained = REPORT_DATA.issues.filter(i => saved[i.id]).reduce((a, i) => a + gainFor(i), 0);
+    const maxGain = REPORT_DATA.issues.reduce((a, i) => a + gainFor(i), 0);
+    const liveScore = Math.min(97.5, baseScore + gained);
+    const fullFixScore = Math.min(97.5, baseScore + maxGain);
+    const grade = s => s >= 90 ? "S · 直接可投" : (s >= 82 ? "A · 小改即优" : (s >= 72 ? "B · 排雷后可投" : (s >= 60 ? "C · 需较大修改" : "D · 暂不建议")));
+    return { baseScore: +baseScore.toFixed(1), liveScore: +liveScore.toFixed(1), fullFixScore: +fullFixScore.toFixed(1), gained: +gained.toFixed(1), grade: grade(liveScore) };
+  }
+
+  function renderCore() {
+    const rqRows = (REPORT_DATA.rqAlignment || []).map(r => `<tr><td>${esc(r.rq)}</td><td>${esc(r.conclusion)}</td><td><strong>${esc(r.completeness)}</strong></td><td>${esc(r.evidence)}</td><td>${esc(r.rewrite)}</td></tr>`).join("");
+    const appRows = (REPORT_DATA.appAlignment || []).map(r => `<tr><td><strong>${esc(r.pos)}</strong></td><td>${esc(r.excerpt)}</td><td>${esc(r.diagnosis)}</td><td>${esc(r.fix)}</td></tr>`).join("");
+    const v = REPORT_DATA.verdict || {};
+    const vDec = v.decision || "Major Revision";
+    const vCls = /minor|accept|小改|直接/i.test(vDec) ? "minor" : (/reject|拒/i.test(vDec) ? "" : "major");
+    const profTake = v.professorTake || v.summary || "";
+    const profBanner = profTake ? `<section class="prof-verdict-card">
+      <div class="prof-verdict-top">
+        <span class="prof-verdict-title">🧑‍🏫 教授一句话总评（不吹彩虹屁 · 直指硬伤）</span>
+        <span class="prof-verdict-badge ${vCls}">${esc(vDec)}${v.tendency ? " · " + esc(v.tendency) : ""}</span>
+      </div>
+      <p class="prof-verdict-text">${esc(profTake)}</p>
+    </section>` : "";
+    document.getElementById("view-core").innerHTML = `
+      ${profBanner}
+      <div class="anchor-banner"><strong>🎯 一句话实际应用定位：</strong>${esc(REPORT_DATA.applicationOneLiner)}</div>
+      <section class="matrix-card">
+        <h2>一、引言研究问题 ↔ 结论逐项对读（最高优先级）</h2>
+        <table class="audit-table">
+          <thead><tr><th style="width:20%;">研究问题原句</th><th style="width:22%;">结论中的对应句</th><th style="width:15%;">回答是否完整</th><th style="width:16%;">支撑答案的结果或图表</th><th style="width:27%;">建议改写（现有证据内）</th></tr></thead>
+          <tbody>${rqRows}</tbody>
+        </table>
+      </section>
+      <section class="matrix-card">
+        <h2>二、引言、摘要、结尾的实际应用连读核对（最高优先级）</h2>
+        <table class="audit-table">
+          <thead><tr><th style="width:10%;">位置</th><th style="width:28%;">原文对应句</th><th style="width:30%;">审稿核问与脱节诊断</th><th style="width:32%;">发现脱节时的最小改法</th></tr></thead>
+          <tbody>${appRows}</tbody>
+        </table>
+      </section>`;
+  }
+
+  function buildRadarSvg(dims) {
+    if (!dims.length) return "";
+    const cx = 175, cy = 148, R = 98, N = dims.length;
+    const pt = (i, r) => { const a = -Math.PI / 2 + (2 * Math.PI * i) / N; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; };
+    const rings = [1,2,3,4,5].map(lv => `<polygon points="${dims.map((_,i)=>pt(i,(lv/5)*R).map(v=>v.toFixed(1)).join(",")).join(" ")}" fill="none" stroke="#e2e8f0" stroke-width="1"/>`).join("");
+    const axes = dims.map((d,i)=>{ const [x,y]=pt(i,R), [lx,ly]=pt(i,R+22), anc=Math.abs(lx-cx)<12?"middle":(lx>cx?"start":"end"); return `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#cbd5e1" stroke-width="1"/><text x="${lx.toFixed(1)}" y="${(ly+4).toFixed(1)}" text-anchor="${anc}" font-size="11" font-weight="600" fill="#334155">${esc(d.dim)}</text>`; }).join("");
+    const polyPts = dims.map((d,i)=>pt(i,(d.score/5)*R).map(v=>v.toFixed(1)).join(",")).join(" ");
+    const dots = dims.map((d,i)=>{ const [x,y]=pt(i,(d.score/5)*R); return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4" fill="#2563eb" stroke="#fff" stroke-width="1.5"/>`; }).join("");
+    return `<svg viewBox="0 0 350 295" style="width:100%;max-width:390px;height:auto;">${rings}${axes}<polygon points="${polyPts}" fill="rgba(37,99,235,0.22)" stroke="#2563eb" stroke-width="2.2"/>${dots}</svg>`;
+  }
+
+  function renderScore() {
+    const sc = calcScores(), v = REPORT_DATA.verdict || {}, dims = v.scholarEval || [];
+    document.getElementById("sb-score").textContent = `${sc.liveScore} / 100`;
+    const r = 62, C = 2 * Math.PI * r, dash = C * (1 - sc.liveScore / 100);
+    const ringColor = sc.liveScore >= 85 ? "#22c55e" : (sc.liveScore >= 72 ? "#38bdf8" : "#f59e0b");
+    document.getElementById("view-score").innerHTML = `
+      <section class="score-hero">
+        <div class="score-panel">
+          <div style="font-size:13px;color:#93c5fd;font-weight:700;">📊 论文综合评分（v4.0 · 免检系统声明/伦理系统项/引用无空格/旧版标准）</div>
+          <div class="gauge-wrap">
+            <svg class="gauge-svg" viewBox="0 0 160 160">
+              <circle cx="80" cy="80" r="${r}" fill="none" stroke="#334155" stroke-width="13"/>
+              <circle cx="80" cy="80" r="${r}" fill="none" stroke="${ringColor}" stroke-width="13" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${dash.toFixed(1)}" transform="rotate(-90 80 80)"/>
+              <text x="80" y="76" text-anchor="middle" fill="#fff" font-size="30" font-weight="800">${sc.liveScore}</text>
+              <text x="80" y="98" text-anchor="middle" fill="#94a3b8" font-size="12">/ 100 分</text>
+            </svg>
+            <div style="flex:1;min-width:210px;">
+              <div style="margin-bottom:8px;"><span class="grade-pill">${sc.grade}</span><span class="tend-pill">${esc(v.tendency)}</span></div>
+              <p style="margin:0;font-size:13px;color:#cbd5e1;">${esc(v.summary)}</p>
+            </div>
+          </div>
+          <div class="sim-row">
+            <div class="sim-box"><div class="s-num">${sc.baseScore}</div><div class="s-lbl">原稿基准得分</div></div>
+            <div class="sim-box"><div class="s-num" style="color:#4ade80;">+${sc.gained}</div><div class="s-lbl">已修复提分</div></div>
+            <div class="sim-box"><div class="s-num" style="color:#facc15;">${sc.fullFixScore}</div><div class="s-lbl">修复后预计得分</div></div>
+          </div>
+        </div>
+        <div class="radar-panel"><div style="font-size:14px;font-weight:700;margin-bottom:4px;">多维度审稿雷达图（满分 5.0）</div>${buildRadarSvg(dims)}</div>
+      </section>
+      <section class="score-grid">${dims.map(d=>`<div class="score-item"><div style="display:flex;justify-content:space-between;font-size:13px;"><strong>${esc(d.dim)}</strong><span style="color:#2563eb;font-weight:800;">${d.score.toFixed(1)} / 5.0 <small style="color:#64748b;">(${d.weight}%)</small></span></div><div class="score-bar"><div class="score-fill" style="width:${(d.score/5)*100}%;"></div></div><div style="font-size:12px;color:#64748b;">${esc(d.note)}</div></div>`).join("")}</section>
+      <section class="da-card"><h2>😈 魔鬼代言人 3 问压力测试</h2><ol style="margin:0 0 0 18px;font-size:13.5px;">${(v.devilsAdvocate||[]).map(d=>`<li style="margin-bottom:8px;"><strong>质疑：</strong>${esc(d.q)}<br/><strong style="color:#166534;">低成本改稿/论证补强：</strong>${esc(d.defense)}</li>`).join("")}</ol></section>
+      <section class="matrix-card"><h2>🎯 Top 3 优先修改建议</h2><ol style="margin:0 0 0 18px;font-size:13.5px;">${(v.top3||[]).map(x=>`<li style="margin-bottom:6px;">${esc(x)}</li>`).join("")}</ol></section>`;
+  }
+
+  document.getElementById("topbar-stats").innerHTML = `
+    <span class="mini-stat" id="auditSyncBadge" style="background:var(--pill-bg,#f4f5f8);color:var(--muted);">${isHttpStandalone ? "● 已自动同步 JSON" : "自动同步就绪"}</span>
+    <span class="mini-stat ms-A">主要 A级 ${cnt("A")}</span>
+    <span class="mini-stat ms-B">建议 B级 ${cnt("B")}</span>
+    <span class="mini-stat ms-C">待核实 C级 ${cnt("C")}</span>
+    <button class="btn-print" id="themeToggleBtn" onclick="const r=document.documentElement;const next=r.getAttribute('data-theme')==='slate-dark'?'slate-glass':'slate-dark';r.setAttribute('data-theme',next);this.textContent=next==='slate-dark'?'☀ 浅色':'🌙 深色';">🌙 深色</button>
+    <button class="btn-print" onclick="window.print()">打印 / 导出 PDF</button>`;
+
+  const updateProg = () => {
+    const t = REPORT_DATA.issues.length, d = REPORT_DATA.issues.filter(i => saved[i.id]).length;
+    document.getElementById("prog-text").textContent = `${d} / ${t}`;
+    document.getElementById("prog-fill").style.width = t ? `${(d/t)*100}%` : "100%";
+    renderScore();
+  };
+
+  let currentSev = "ALL";
+  let currentPersp = "ALL";
+  const switchMode = m => {
+    document.querySelectorAll(".mode-tab").forEach(b => b.classList.toggle("active", b.dataset.mode === m));
+    ["core","word","matrices","score"].forEach(k => document.getElementById(`view-${k}`).classList.toggle("hidden", k !== m));
+  };
+  const hlAnchor = (aid, scrollBox) => {
+    document.querySelectorAll(".hl-box,.comment-bubble,.nav-item a").forEach(e => e.classList.remove("active"));
+    document.querySelectorAll(`[data-anchor="${aid}"]`).forEach(e => e.classList.add("active"));
+    const el = document.getElementById(scrollBox ? `box-${aid}` : `bubble-${aid}`);
+    if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+  };
+
+  function renderWord() {
+    const q = document.getElementById("search-box").value.trim().toLowerCase();
+    const view = document.getElementById("view-word"), nav = document.getElementById("nav-list");
+    view.innerHTML = ""; nav.innerHTML = "";
+    REPORT_DATA.annotatedPages.forEach(pg => {
+      const ancs = pg.anchors.filter(a => {
+        const it = issueMap[a.issueId]; if (!it) return false;
+        const okS = currentSev === "ALL" || it.severity === currentSev;
+        const pTxt = String(it.perspective || "");
+        const okP = currentPersp === "ALL" || pTxt.includes(currentPersp);
+        const hay = `p${pg.page} ${it.id} ${it.title} ${pTxt} ${it.readerGap||""} ${it.evidenceBound||""} ${it.minimalFix||""}`.toLowerCase();
+        return okS && okP && (!q || hay.includes(q));
+      });
+      if (!ancs.length) return;
+      ancs.forEach(a => {
+        const it = issueMap[a.issueId], done = !!saved[it.id];
+        const li = document.createElement("li"); li.className = "nav-item" + (done ? " resolved" : "");
+        li.innerHTML = `<a data-anchor="${a.anchorId}"><span class="dot dot-${it.severity}"></span><span><strong>${it.id}</strong> ${esc(it.title.slice(0,15))}</span><span class="pg-chip">P${pg.page}</span></a>`;
+        li.querySelector("a").onclick = () => { switchMode("word"); setTimeout(() => hlAnchor(a.anchorId, true), 40); };
+        nav.appendChild(li);
+      });
+      const row = document.createElement("div"); row.className = "page-sheet-row";
+      const boxes = ancs.map(a => {
+        const it = issueMap[a.issueId], done = !!saved[it.id];
+        return a.rects.map((r, ri) => `<div class="hl-box sev-${it.severity}${done?" resolved":""}" ${ri===0?`id="box-${a.anchorId}"`:""} data-anchor="${a.anchorId}" style="left:${r.x}%;top:${r.y}%;width:${r.w}%;height:${r.h}%;">${ri===0?`<span class="hl-pin">${done?"✓ ":""}${it.id}</span>`:""}</div>`).join("");
+      }).join("");
+      const bubbles = ancs.map(a => {
+        const it = issueMap[a.issueId], done = !!saved[it.id];
+        const curCl = closureMap[it.id] || it.closureStatus || (done ? "已解决" : "未处理");
+        const imgWarn = it.isImage ? `<div class="ai-img-warn">⚠️ AI 识图存在局限，请作者本人对照原图/源文件最终确认并修改。</div>` : "";
+        const diff = (it.beforeText || it.afterText) ? `<div class="diff-stack"><div class="diff-pane diff-before"><div class="diff-lbl">原文/现状</div>${esc(it.beforeText)}</div><div class="diff-pane diff-after"><div class="diff-lbl"><span>可直接替换文本</span><button class="copy-btn" data-copy="${encodeURIComponent(it.afterText||"")}">一键复制</button></div>${esc(it.afterText)}</div></div>` : "";
+        return `<article class="comment-bubble sev-${it.severity}${done?" resolved":""}" id="bubble-${a.anchorId}" data-anchor="${a.anchorId}">
+          <div class="cb-head">
+            <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+              <span class="badge badge-${it.severity}">批注 ${it.id} · ${it.severity}级 · ${esc(it.category||"")}</span>
+              ${it.perspective ? `<span class="persp-pill">${esc(it.perspective)}</span>` : ""}
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;" onclick="event.stopPropagation()">
+              <select class="closure-sel" data-cl-id="${it.id}" title="返修闭环状态">
+                ${["未处理", "已解决", "部分解决", "仍未解决", "新增问题"].map(opt => `<option value="${opt}" ${curCl === opt ? "selected" : ""}>${opt}</option>`).join("")}
+              </select>
+              <button type="button" class="to-reb-btn" data-send-reb="${it.id}">转入返修台 →</button>
+              <label class="done-toggle"><input type="checkbox" ${done?"checked":""} data-id="${it.id}"/>已解决</label>
+            </div>
+          </div>
+          <div class="cb-title">${esc(it.title)}</div>
+          ${it.professorBlunt ? `<div class="prof-blunt-box"><strong>🧑‍🏫 教授直说：</strong>${esc(it.professorBlunt)}</div>` : ""}
+          ${imgWarn}
+          <div class="four-part">
+            <div class="fp-row"><strong>📍 原句/位置：</strong>${esc(it.location)}</div>
+            <div class="fp-row"><strong>🔍 卡在哪了：</strong>${it.stuckWhere || it.readerGap || ""}</div>
+            <div class="fp-row"><strong>⚡ 不改会怎样：</strong>${it.ifNotFixed || it.evidenceBound || ""}</div>
+            <div class="fp-row"><strong>🛠️ 怎么改最省事：</strong>${it.easiestFix || it.minimalFix || ""}</div>
+          </div>
+          ${diff}
+        </article>`;
+      }).join("");
+      row.innerHTML = `<div class="pdf-page-wrap"><div class="pdf-page-bar"><span>📄 原稿第 ${pg.page} 页 · ${esc(pg.label)}</span><span>本页 ${ancs.length} 条批注</span></div><div class="pdf-canvas-box"><img src="${pg.img}" loading="lazy"/>${boxes}</div></div><div class="comment-rail">${bubbles}</div>`;
+      view.appendChild(row);
+    });
+    view.querySelectorAll(".hl-box").forEach(e => e.onclick = () => hlAnchor(e.dataset.anchor, false));
+    view.querySelectorAll(".comment-bubble").forEach(e => e.onclick = () => hlAnchor(e.dataset.anchor, true));
+    view.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.onchange = e => { saved[e.target.dataset.id] = e.target.checked; localStorage.setItem(REPORT_DATA.storageKey, JSON.stringify(saved)); syncAuditState(); updateProg(); renderWord(); });
+    view.querySelectorAll("select[data-cl-id]").forEach(sel => sel.onchange = e => {
+      closureMap[e.target.dataset.clId] = e.target.value;
+      try { localStorage.setItem(CKEY, JSON.stringify(closureMap)); } catch (_) {}
+      syncAuditState();
+    });
+    view.querySelectorAll("[data-send-reb]").forEach(btn => btn.onclick = e => {
+      e.stopPropagation();
+      const it = issueMap[btn.dataset.sendReb];
+      if (!it) return;
+      const rebItem = {
+        id: "AUD-" + it.id,
+        reviewer: it.perspective ? ("自审 · " + it.perspective) : "投稿前自审",
+        severity: it.severity === "A" ? "major" : (it.severity === "B" ? "moderate" : "minor"),
+        page: 1,
+        location: it.location || "",
+        title: it.title || "",
+        question: (it.readerGap || "") + (it.evidenceBound ? (" | 证据边界：" + it.evidenceBound) : ""),
+        triage: it.severity === "A" ? "必补分析" : "已有数据回应",
+        rects: [{ x: 8, y: 12, w: 84, h: 7 }],
+        deepAnalysis: {
+          intent: it.readerGap || "核实关键实证边界与读者可判读性。",
+          validity: "来自投稿前审稿台（" + it.severity + "级）。",
+          evidenceBoundary: it.evidenceBound || "按现有实证结果补充说明或稳健性检验。"
+        },
+        revisionStrategy: {
+          actionType: it.severity === "A" ? "必补分析 / 正文增补" : "正文微调",
+          plan: it.minimalFix || "",
+          beforeText: it.beforeText || "",
+          afterText: it.afterText || ""
+        },
+        replyStrategy: {
+          tone: "严谨、有据、直白回应",
+          aeSummary: "已按自审意见完成证据边界补充与正文对应修改。",
+          structure: "直给修改动作 → 实证支撑 → 正文定位",
+          draft: it.afterText ? ("We have revised the manuscript accordingly: " + it.afterText) : (it.minimalFix || "")
+        }
+      };
+      try {
+        const cur = JSON.parse(localStorage.getItem("ra_audit_to_rebuttal_v1") || "[]");
+        const next = Array.isArray(cur) ? cur.filter(x => x.id !== rebItem.id) : [];
+        next.push(rebItem);
+        localStorage.setItem("ra_audit_to_rebuttal_v1", JSON.stringify(next));
+      } catch (_) {}
+      try { if (window.parent && window.parent !== window) window.parent.postMessage({ type: "RA_SEND_TO_REBUTTAL", issue: rebItem }, "*"); } catch (_) {}
+      btn.textContent = "已转入 ✓";
+      setTimeout(() => btn.textContent = "转入返修台 →", 1600);
+    });
+    view.querySelectorAll(".copy-btn").forEach(b => b.onclick = e => { e.stopPropagation(); navigator.clipboard.writeText(decodeURIComponent(b.dataset.copy)); b.textContent="已复制 ✓"; setTimeout(()=>b.textContent="一键复制",1400); });
+  }
+
+  function renderExtra() {
+    const mBox = document.getElementById("view-matrices"), eNav = document.getElementById("extra-nav-list");
+    [["core","🎯 研究问题与应用对照"],["word","📝 原稿逐页批注"],["score","📊 综合评分与终审"]].forEach(([m, lbl]) => {
+      const li = document.createElement("li"); li.className = "nav-item";
+      li.innerHTML = `<a>${lbl}</a>`; li.querySelector("a").onclick = () => switchMode(m); eNav.appendChild(li);
+    });
+    (REPORT_DATA.extraTables || []).forEach(t => {
+      const li = document.createElement("li"); li.className = "nav-item";
+      li.innerHTML = `<a>📋 ${esc(t.title)}</a>`;
+      li.querySelector("a").onclick = () => { switchMode("matrices"); setTimeout(()=>document.getElementById(t.id)?.scrollIntoView({behavior:"smooth"}),40); };
+      eNav.appendChild(li);
+      const s = document.createElement("section"); s.id = t.id; s.className = "matrix-card";
+      s.innerHTML = `<h2>${esc(t.title)}</h2><table class="audit-table"><thead><tr>${t.columns.map(c=>`<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${t.rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+      mBox.appendChild(s);
+    });
+  }
+
+  document.getElementById("mode-tabs").onclick = e => { if (e.target.matches(".mode-tab")) switchMode(e.target.dataset.mode); };
+  document.getElementById("filter-group").onclick = e => { if (!e.target.matches(".filter-btn")) return; document.querySelectorAll("#filter-group .filter-btn").forEach(b=>b.classList.remove("active")); e.target.classList.add("active"); currentSev=e.target.dataset.sev; renderWord(); };
+  document.getElementById("persp-group").onclick = e => { if (!e.target.matches(".filter-btn")) return; document.querySelectorAll("#persp-group .filter-btn").forEach(b=>b.classList.remove("active")); e.target.classList.add("active"); currentPersp=e.target.dataset.persp; renderWord(); };
+  document.getElementById("search-box").oninput = renderWord;
+  renderCore(); updateProg(); renderWord(); renderExtra();
+  if (isHttpStandalone) {
+    fetch("/api/state").then(r => r.ok ? r.json() : null).then(d => {
+      if (d && (d.saved || d.closureMap)) {
+        if (d.saved) Object.assign(saved, d.saved);
+        if (d.closureMap) Object.assign(closureMap, d.closureMap);
+        try {
+          localStorage.setItem(REPORT_DATA.storageKey, JSON.stringify(saved));
+          localStorage.setItem(CKEY, JSON.stringify(closureMap));
+        } catch (_) {}
+        updateProg(); renderWord();
+      }
+    }).catch(() => {});
+  }
+
+  // Standalone Rich Settings Widget + Full Cross-Iframe Sync
+  (function initStandaloneGradient() {
+    const KEY = "ra_hub_appearance_v1";
+    const PRESETS = [
+      { id: "slate", label: "蓝灰默认", theme: "light", c1: "#dfe7f2", c2: "#d4dfee", c3: "#e6ecf5", angle: 155 },
+      { id: "lilac", label: "参考紫灰", theme: "light", c1: "#ece9f2", c2: "#e4e8f3", c3: "#eef0f6", angle: 155 },
+      { id: "sky",   label: "晴空浅蓝", theme: "light", c1: "#dbeafe", c2: "#e0f2fe", c3: "#eff6ff", angle: 145 },
+      { id: "mint",  label: "薄荷青灰", theme: "light", c1: "#dcfce7", c2: "#e0f2fe", c3: "#ecfdf5", angle: 145 },
+      { id: "peach", label: "暖杏米灰", theme: "light", c1: "#fef3c7", c2: "#fce7f3", c3: "#fffbeb", angle: 140 },
+      { id: "night", label: "深空蓝灰", theme: "dark",  c1: "#101927", c2: "#172438", c3: "#1f3149", angle: 155 }
+    ];
+    const FONT_MAP = {
+      sans: 'Inter, "Segoe UI", "Noto Sans SC", "PingFang SC", sans-serif',
+      serif: '"Computer Modern", "Noto Serif SC", "Songti SC", Georgia, serif',
+      mono: '"JetBrains Mono", "IBM Plex Mono", ui-monospace, Consolas, monospace'
+    };
+    let savedS = {};
+    try { savedS = Object.assign({}, JSON.parse(localStorage.getItem(KEY) || "{}"), window.__RA_INIT_APPEARANCE__ || {}); } catch (_) {}
+    const st = {
+      theme: savedS.theme || "light", opacity: savedS.opacity ?? 80, blur: savedS.blur ?? 18,
+      c1: savedS.c1 || "#dfe7f2", c2: savedS.c2 || "#d4dfee", c3: savedS.c3 || "#e6ecf5", angle: savedS.angle ?? 155,
+      fontScale: savedS.fontScale ?? 100, fontStyle: savedS.fontStyle || "sans",
+      radiusScale: savedS.radiusScale || "default", density: savedS.density || "comfortable",
+      accent: savedS.accent || "#111827", reducedMotion: !!savedS.reducedMotion
+    };
+    const gradStr = () => `linear-gradient(${st.angle}deg, ${st.c1} 0%, ${st.c2} 50%, ${st.c3} 100%)`;
+    const apply = (d, persist) => {
+      const cfg = Object.assign({}, st, d || {});
+      const root = document.documentElement;
+      root.setAttribute("data-theme", cfg.theme === "dark" ? "slate-dark" : "slate-glass");
+      root.setAttribute("data-density", cfg.density || "comfortable");
+      root.setAttribute("data-reduced-motion", String(!!cfg.reducedMotion));
+      root.style.setProperty("--bg-gradient", cfg.gradient || gradStr());
+      root.style.setProperty("--glass-opacity", cfg.opacity + "%");
+      root.style.setProperty("--glass-blur", cfg.blur + "px");
+      root.style.setProperty("--font-sans", FONT_MAP[cfg.fontStyle] || FONT_MAP.sans);
+      root.style.setProperty("font-size", (14 * (cfg.fontScale || 100) / 100) + "px");
+      if (cfg.accent) root.style.setProperty("--accent", cfg.theme === "dark" && cfg.accent === "#111827" ? "#e5ecf6" : cfg.accent);
+      if (persist) { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (_) {} }
+    };
+    apply(null, false);
+
+    if (window.self === window.top) {
+      const wrap = document.createElement("div");
+      wrap.innerHTML = `
+        <style>
+          .ra-g-fab{position:fixed;right:18px;bottom:18px;z-index:999;border:1px solid rgba(17,24,39,.14);background:rgba(255,255,255,.92);backdrop-filter:blur(14px);color:#111827;padding:7px 14px;border-radius:999px;font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;box-shadow:0 8px 24px rgba(17,24,39,.12);}
+          [data-theme="slate-dark"] .ra-g-fab{background:rgba(21,34,54,.92);color:#f3f6fa;border-color:rgba(255,255,255,.16);}
+          .ra-g-pop{position:fixed;right:18px;bottom:62px;width:308px;z-index:1000;background:#fff;color:#111827;border:1px solid rgba(17,24,39,.14);border-radius:18px;padding:15px;box-shadow:0 20px 44px -12px rgba(17,24,39,.22);display:none;flex-direction:column;gap:10px;font-family:Inter,"PingFang SC",sans-serif;}
+          [data-theme="slate-dark"] .ra-g-pop{background:#1a2940;color:#f3f6fa;border-color:rgba(255,255,255,.16);}
+          .ra-g-pop.open{display:flex;}
+          .ra-g-row{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;}
+          .ra-g-swatches{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;}
+          .ra-g-sw{height:24px;border-radius:999px;border:2px solid rgba(17,24,39,.14);cursor:pointer;}
+          .ra-g-cols{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;}
+          .ra-g-col{display:flex;align-items:center;gap:5px;padding:4px 7px;border-radius:9px;background:rgba(17,24,39,.05);font-size:11px;}
+          .ra-g-col input{width:18px;height:18px;border:0;padding:0;background:transparent;cursor:pointer;}
+        </style>
+        <button type="button" class="ra-g-fab" id="raGradFab">外观与设置</button>
+        <div class="ra-g-pop" id="raGradPop">
+          <div class="ra-g-row"><strong>主题与渐变</strong><button type="button" id="raGradReset" style="border:0;background:transparent;color:#2563eb;font-size:11px;font-weight:600;cursor:pointer;">重置</button></div>
+          <div class="ra-g-row"><span>模式</span><div style="display:flex;gap:4px;"><button type="button" data-ra-t="light" style="border:1px solid #cbd5e1;border-radius:999px;padding:3px 10px;font-size:11px;cursor:pointer;">浅色</button><button type="button" data-ra-t="dark" style="border:1px solid #cbd5e1;border-radius:999px;padding:3px 10px;font-size:11px;cursor:pointer;">深色</button></div></div>
+          <div class="ra-g-swatches" id="raGradSwatches"></div>
+          <div class="ra-g-cols">
+            <label class="ra-g-col"><input type="color" id="raGC1"/>起点</label>
+            <label class="ra-g-col"><input type="color" id="raGC2"/>过渡</label>
+            <label class="ra-g-col"><input type="color" id="raGC3"/>终点</label>
+          </div>
+          <div class="ra-g-row"><span>角度 (<b id="raGAngV"></b>°)</span><input type="range" id="raGAng" min="0" max="360"/></div>
+          <div class="ra-g-row"><span>透明度 (<b id="raGOpV"></b>%)</span><input type="range" id="raGOp" min="45" max="98"/></div>
+          <div class="ra-g-row"><span>模糊度 (<b id="raGBlV"></b>px)</span><input type="range" id="raGBl" min="4" max="32"/></div>
+          <div class="ra-g-row"><span>字号 (<b id="raGFsV"></b>%)</span><input type="range" id="raGFs" min="90" max="120"/></div>
+          <div class="ra-g-row"><span>字体</span><select id="raGFf" style="border:1px solid #cbd5e1;border-radius:8px;padding:3px 8px;font-size:11px;"><option value="sans">无衬线</option><option value="serif">学术衬线</option><option value="mono">等宽</option></select></div>
+        </div>`;
+      document.body.appendChild(wrap);
+      const syncUI = () => {
+        document.getElementById("raGC1").value = st.c1; document.getElementById("raGC2").value = st.c2; document.getElementById("raGC3").value = st.c3;
+        document.getElementById("raGAng").value = st.angle; document.getElementById("raGAngV").textContent = st.angle;
+        document.getElementById("raGOp").value = st.opacity; document.getElementById("raGOpV").textContent = st.opacity;
+        document.getElementById("raGBl").value = st.blur; document.getElementById("raGBlV").textContent = st.blur;
+        document.getElementById("raGFs").value = st.fontScale; document.getElementById("raGFsV").textContent = st.fontScale;
+        document.getElementById("raGFf").value = st.fontStyle;
+      };
+      document.getElementById("raGradSwatches").innerHTML = PRESETS.map(p => `<button type="button" class="ra-g-sw" data-pid="${p.id}" title="${p.label}" style="background:linear-gradient(${p.angle}deg,${p.c1},${p.c2},${p.c3});"></button>`).join("");
+      syncUI();
+      document.getElementById("raGradFab").onclick = e => { e.stopPropagation(); document.getElementById("raGradPop").classList.toggle("open"); };
+      document.addEventListener("click", e => { if (!e.target.closest("#raGradPop") && !e.target.closest("#raGradFab")) document.getElementById("raGradPop").classList.remove("open"); });
+      document.querySelectorAll("[data-pid]").forEach(b => b.onclick = () => { const p = PRESETS.find(x => x.id === b.dataset.pid); if (!p) return; Object.assign(st, { theme: p.theme, c1: p.c1, c2: p.c2, c3: p.c3, angle: p.angle }); apply(null, true); syncUI(); });
+      document.querySelectorAll("[data-ra-t]").forEach(b => b.onclick = () => { st.theme = b.dataset.raT; apply(null, true); syncUI(); });
+      document.getElementById("raGradReset").onclick = () => { const p = PRESETS[0]; Object.assign(st, { theme: p.theme, c1: p.c1, c2: p.c2, c3: p.c3, angle: p.angle, opacity: 80, blur: 18, fontScale: 100, fontStyle: "sans" }); apply(null, true); syncUI(); };
+      document.getElementById("raGC1").oninput = e => { st.c1 = e.target.value; apply(null, true); };
+      document.getElementById("raGC2").oninput = e => { st.c2 = e.target.value; apply(null, true); };
+      document.getElementById("raGC3").oninput = e => { st.c3 = e.target.value; apply(null, true); };
+      document.getElementById("raGAng").oninput = e => { st.angle = Number(e.target.value); apply(null, true); syncUI(); };
+      document.getElementById("raGOp").oninput = e => { st.opacity = Number(e.target.value); apply(null, true); syncUI(); };
+      document.getElementById("raGBl").oninput = e => { st.blur = Number(e.target.value); apply(null, true); syncUI(); };
+      document.getElementById("raGFs").oninput = e => { st.fontScale = Number(e.target.value); apply(null, true); syncUI(); };
+      document.getElementById("raGFf").onchange = e => { st.fontStyle = e.target.value; apply(null, true); };
+    } else {
+      try { window.parent.postMessage({ type: "RA_THEME_REQUEST" }, "*"); } catch (_) {}
+    }
+
+    window.addEventListener("message", ev => {
+      const d = ev.data;
+      if (!d || d.type !== "RA_THEME_SYNC") return;
+      Object.assign(st, d);
+      apply(d, false);
+    });
+  })();
+})();
+</script>
+</body>
+</html>
